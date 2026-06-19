@@ -1,0 +1,27 @@
+directories:
+  output: dist-electron
+  buildResources: build
+appId: com.gaminglounge.pos
+productName: Gaming Lounge POS
+copyright: Copyright © 2026 Gaming Lounge
+files:
+  - filter:
+      - main.js
+      - preload.js
+      - error.html
+extraResources:
+  - from: ../artifacts/api-server/dist
+    to: server
+    filter:
+      - '**/*'
+  - from: ../artifacts/gaming-lounge/dist/public
+    to: public
+    filter:
+      - '**/*'
+win:
+  target:
+    - target: portable
+      arch:
+        - x64
+  requestedExecutionLevel: requireAdministrator
+electronVersion: 35.7.5

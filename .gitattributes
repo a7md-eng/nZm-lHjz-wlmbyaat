@@ -1,0 +1,2 @@
+electron/dist-electron/win-unpacked/Gaming[[:space:]]Lounge[[:space:]]POS.exe filter=lfs diff=lfs merge=lfs -text
+gaming-lounge-pos-windows.tar.gz filter=lfs diff=lfs merge=lfs -text

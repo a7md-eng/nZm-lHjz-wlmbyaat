@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "YaK_O5oxw0BInLMMrW5tF"
+uri = "file://gaming-lounge-pos-windows.tar.gz"
+type = "unspecified"
+title = "Gaming Lounge POS — Windows App (tar.gz)"

@@ -1,0 +1,47 @@
+{
+  "name": "gaming-lounge-pos",
+  "version": "1.0.0",
+  "description": "نظام نقاط بيع وحجز احترافي لصالات الألعاب",
+  "author": "Gaming Lounge",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win --x64",
+    "dist:all": "electron-builder --win --mac --linux"
+  },
+  "build": {
+    "appId": "com.gaminglounge.pos",
+    "productName": "Gaming Lounge POS",
+    "copyright": "Copyright © 2026 Gaming Lounge",
+    "directories": {
+      "output": "dist-electron"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "error.html"
+    ],
+    "extraResources": [
+      {
+        "from": "../artifacts/api-server/dist",
+        "to": "server",
+        "filter": ["**/*"]
+      },
+      {
+        "from": "../artifacts/gaming-lounge/dist/public",
+        "to": "public",
+        "filter": ["**/*"]
+      }
+    ],
+    "win": {
+      "target": [
+        { "target": "portable", "arch": ["x64"] }
+      ],
+      "requestedExecutionLevel": "requireAdministrator"
+    }
+  },
+  "devDependencies": {
+    "electron": "^35.7.5",
+    "electron-builder": "^26.15.3"
+  }
+}

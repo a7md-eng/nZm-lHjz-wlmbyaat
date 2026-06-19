@@ -1,0 +1,1 @@
+- [Electron Windows Build](electron-windows-build.md) — بناء .exe من Linux يتطلب تعطيل التوقيع الرقمي؛ win-unpacked هو الناتج الصالح
