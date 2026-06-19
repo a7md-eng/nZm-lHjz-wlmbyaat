@@ -1,0 +1,757 @@
+Gaming Lounge POS & Reservation System - Full Technical Specification
+
+Project Overview
+
+Develop a professional desktop-first Point of Sale and Reservation Management System for gaming lounges and esports centers.
+
+Primary target:
+
+- Windows (.exe)
+
+Future support:
+
+- Android (same Flutter codebase)
+
+The application must work completely offline without requiring any server, hosting, cloud database, or internet connection.
+
+The architecture must be designed from the beginning for maintainability, scalability, and future feature additions.
+
+---
+
+Technology Stack
+
+Frontend:
+
+- Flutter (latest stable version)
+
+State Management:
+
+- Riverpod
+
+Architecture:
+
+- Clean Architecture
+- Repository Pattern
+
+Database:
+
+- SQLite
+
+Database ORM:
+
+- Drift ORM
+
+Localization:
+
+- Easy Localization
+
+Notifications:
+
+- Flutter Local Notifications
+
+File Management:
+
+- Path Provider
+- File Picker
+
+Export:
+
+- PDF
+- Excel
+
+---
+
+UI Requirements
+
+Design style:
+
+- Modern
+- Premium
+- Fast
+- Responsive
+
+Theme options:
+
+- Dark
+- Light
+- System
+
+Default theme:
+
+- Dark
+
+Color identity:
+
+- Blue accents
+- Red accents
+- Professional gaming atmosphere
+
+Performance is more important than visual effects.
+
+Avoid heavy animations.
+
+---
+
+Main Dashboard
+
+Use Resource Scheduler layout.
+
+Each device appears as a separate row.
+
+Timeline displays:
+
+- Previous sessions
+- Active sessions
+- Future reservations
+
+User can:
+
+- Drag horizontally through time
+- Scroll vertically through devices
+
+The dashboard must support dynamic device counts.
+
+Default expected device count:
+15
+
+User can:
+
+- Reorder devices
+- Change display order
+- Pin important devices
+
+---
+
+Device Status Colors
+
+Green:
+Available
+
+Blue:
+Currently Active
+
+Yellow:
+Ending Soon
+
+Red:
+Expired / Time Finished
+
+Orange:
+Reservation Conflict
+
+Gray:
+Paused
+
+---
+
+Devices Module
+
+Admin can:
+
+Create Device
+
+Edit Device
+
+Archive Device
+
+Delete Device
+
+Each device contains:
+
+- Name
+- Category
+- Hourly Price
+- Additional Player Price
+- Maximum Players
+- Notes
+- Active/Inactive
+
+Examples:
+
+PS5 #1
+
+PS5 VR
+
+PS4 #3
+
+Steering Wheel Setup
+
+iPad #1
+
+---
+
+Session Creation
+
+Fast workflow is mandatory.
+
+Default values:
+
+Players:
+1
+
+Start Time:
+Current Time
+
+Session Types:
+
+1. Hourly Session
+
+User selects:
+
+- Device
+- Customer Name (optional)
+- Number of Players
+- Duration
+
+System calculates:
+
+Price automatically
+
+---
+
+2. Manual Time Session
+
+User selects:
+
+Start Time
+
+End Time
+
+System calculates duration and price.
+
+---
+
+3. Open Session
+
+User starts session.
+
+No end time.
+
+When user presses End Session:
+
+Current time becomes end time.
+
+Price is calculated automatically.
+
+User may manually adjust end time if necessary.
+
+---
+
+4. Fixed Price Session
+
+User manually enters final session price.
+
+No automatic pricing required.
+
+---
+
+Session Actions
+
+Quick actions:
+
++15 Minutes
+
++30 Minutes
+
++60 Minutes
+
+Extension values must be configurable from settings.
+
+Additional actions:
+
+Edit Session
+
+Move Session To Another Device
+
+Archive Session
+
+Delete Session
+
+---
+
+Pause System
+
+Pause Individual Device
+
+Pause All Devices
+
+Paused sessions must stop time counting.
+
+Resuming restores normal counting.
+
+---
+
+Reservations
+
+Support future reservations.
+
+Reservation may exist without active session.
+
+Example:
+
+Reservation:
+8:00 PM
+
+Device remains available until reservation start.
+
+At reservation time:
+
+Show Start Session button.
+
+---
+
+Reservation Conflicts
+
+Do NOT block conflicting reservations.
+
+Instead:
+
+Show warning.
+
+Highlight conflict in Orange.
+
+Allow admin to continue.
+
+---
+
+Pricing System
+
+Support:
+
+Hourly Pricing
+
+Manual Pricing
+
+Dynamic Pricing
+
+Special Pricing Rules
+
+Rules may be created for:
+
+Day Periods
+
+Night Periods
+
+Specific Weekdays
+
+Specific Months
+
+Specific Seasons
+
+Special Events
+
+Pricing engine must be fully configurable.
+
+---
+
+Multiple Players Pricing
+
+Each device has:
+
+Base Price
+
+Additional Player Price
+
+Maximum Players
+
+Example:
+
+Base:
+7000
+
+Additional:
+2000
+
+Max Players:
+4
+
+Calculations:
+
+1 player:
+7000
+
+2 players:
+9000
+
+3 players:
+11000
+
+4 players:
+13000
+
+per hour
+
+System calculates automatically.
+
+---
+
+Customers
+
+Customer name is optional.
+
+Customer History feature must be optional.
+
+Setting:
+
+Enable Customer History
+
+Disable Customer History
+
+If enabled:
+
+Suggest previous customer names.
+
+---
+
+Notes System
+
+Notes may be attached to:
+
+Sessions
+
+Reservations
+
+Devices
+
+Products
+
+---
+
+Notifications
+
+Configurable from settings.
+
+Default reminders:
+
+10 minutes
+
+5 minutes
+
+1 minute
+
+User can modify intervals.
+
+Notification modes:
+
+Visual Notification
+
+Sound Notification
+
+Visual + Sound
+
+Custom Sound Selection
+
+Default sound:
+Standard notification style
+
+---
+
+POS Products Module
+
+Future-ready inventory system.
+
+Each product contains:
+
+Name
+
+Barcode
+
+Category
+
+Purchase Cost
+
+Selling Price
+
+Quantity
+
+Minimum Quantity Alert
+
+Notes
+
+Status
+
+---
+
+Inventory Alerts
+
+When quantity reaches threshold:
+
+Show low stock warning.
+
+---
+
+Barcode Support
+
+Prepare architecture for future barcode scanners.
+
+Must support USB barcode scanners later.
+
+---
+
+Payments
+
+Default:
+
+Pay After Playing
+
+Support:
+
+Fully Paid
+
+Partially Paid
+
+Unpaid
+
+Partial payment feature:
+
+Configurable ON/OFF from settings.
+
+Must not clutter UI.
+
+---
+
+Statistics
+
+Global Statistics:
+
+Daily Revenue
+
+Monthly Revenue
+
+Yearly Revenue
+
+Total Sessions
+
+Total Customers
+
+Average Session Duration
+
+---
+
+Device Statistics:
+
+Most Used Device
+
+Least Used Device
+
+Revenue Per Device
+
+Hours Per Device
+
+Sessions Per Device
+
+Utilization Rate
+
+---
+
+Export Statistics:
+
+PDF
+
+Excel
+
+Arabic Support
+
+English Support
+
+RTL and LTR support
+
+Proper Unicode rendering
+
+---
+
+User Roles
+
+Default Installation:
+
+Admin Mode Enabled
+
+No Login Required
+
+Future Optional Mode:
+
+Admin
+
+Employee
+
+Admin Password
+
+Enable/Disable User System from Settings.
+
+---
+
+Security
+
+Optional:
+
+Require Password Before Delete
+
+Enable/Disable from Settings.
+
+---
+
+Database
+
+Use SQLite via Drift ORM.
+
+Database must support:
+
+Schema Versioning
+
+Migration System
+
+Future upgrades
+
+Database integrity validation
+
+---
+
+Backup System
+
+Automatic Backup:
+
+Daily
+
+Keep last 30 backups
+
+Configurable later
+
+---
+
+Export Database
+
+Create full database backup.
+
+Filename format:
+
+backup_YYYY_MM_DD_HH_MM.db
+
+User selects location.
+
+---
+
+Import Database
+
+Process:
+
+1. Create emergency backup.
+
+2. Validate file.
+
+3. Validate schema.
+
+4. Validate version.
+
+5. Replace database.
+
+6. Reload application data.
+
+If any failure occurs:
+
+Automatic Rollback
+
+Restore previous database automatically.
+
+Never lose user data.
+
+---
+
+Localization
+
+Languages:
+
+Arabic
+
+English
+
+Dynamic switching without restart.
+
+Support:
+
+RTL
+
+LTR
+
+Correct fonts
+
+Correct date formats
+
+Correct currency formats
+
+---
+
+Currency Support
+
+Default:
+
+Syrian Pound
+
+Additional:
+
+US Dollar
+
+Jordanian Dinar
+
+Saudi Riyal
+
+Turkish Lira
+
+User may change currency from settings.
+
+No tax system required.
+
+---
+
+Receipts
+
+Receipt system must exist but remain optional.
+
+Enable/Disable from settings.
+
+Future printer support should be easy to add.
+
+---
+
+Performance Requirements
+
+Application startup:
+Less than 3 seconds.
+
+Scheduler scrolling:
+Smooth.
+
+Database operations:
+Non-blocking.
+
+UI:
+60 FPS target.
+
+---
+
+Code Quality Requirements
+
+Strict separation of concerns.
+
+No business logic inside widgets.
+
+Use dependency injection.
+
+Use repositories.
+
+Use services.
+
+Use migrations.
+
+Use feature-based folder structure.
+
+Write clean and documented code.
+
+No hardcoded strings.
+
+No hardcoded colors.
+
+No duplicated logic.
+
+Provide production-ready code.
+
+Application must compile successfully for Windows (.exe) without errors or warnings.

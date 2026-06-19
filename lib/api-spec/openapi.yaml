@@ -1,22 +1,28 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Gaming Lounge POS & Reservation System API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
-    description: Health operations
+  - name: devices
+  - name: sessions
+  - name: reservations
+  - name: products
+  - name: customers
+  - name: stats
+  - name: settings
+  - name: pricing-rules
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +30,1272 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ── Devices ──────────────────────────────────────────
+  /devices:
+    get:
+      operationId: listDevices
+      tags: [devices]
+      summary: List all devices
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Device"
+    post:
+      operationId: createDevice
+      tags: [devices]
+      summary: Create a device
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeviceInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Device"
+
+  /devices/{id}:
+    get:
+      operationId: getDevice
+      tags: [devices]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Device"
+    patch:
+      operationId: updateDevice
+      tags: [devices]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeviceUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Device"
+    delete:
+      operationId: deleteDevice
+      tags: [devices]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "204":
+          description: Deleted
+
+  /devices/{id}/pause:
+    post:
+      operationId: pauseDevice
+      tags: [devices]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Device"
+
+  /devices/{id}/resume:
+    post:
+      operationId: resumeDevice
+      tags: [devices]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Device"
+
+  /devices/pause-all:
+    post:
+      operationId: pauseAllDevices
+      tags: [devices]
+      responses:
+        "204":
+          description: All paused
+
+  /devices/resume-all:
+    post:
+      operationId: resumeAllDevices
+      tags: [devices]
+      responses:
+        "204":
+          description: All resumed
+
+  /devices/reorder:
+    patch:
+      operationId: reorderDevices
+      tags: [devices]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeviceReorder"
+      responses:
+        "204":
+          description: Reordered
+
+  # ── Sessions ──────────────────────────────────────────
+  /sessions:
+    get:
+      operationId: listSessions
+      tags: [sessions]
+      summary: List sessions
+      parameters:
+        - name: deviceId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: status
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: date
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Session"
+    post:
+      operationId: createSession
+      tags: [sessions]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+
+  /sessions/{id}:
+    get:
+      operationId: getSession
+      tags: [sessions]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+    patch:
+      operationId: updateSession
+      tags: [sessions]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+    delete:
+      operationId: deleteSession
+      tags: [sessions]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "204":
+          description: Deleted
+
+  /sessions/{id}/end:
+    post:
+      operationId: endSession
+      tags: [sessions]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionEnd"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+
+  /sessions/{id}/extend:
+    post:
+      operationId: extendSession
+      tags: [sessions]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionExtend"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+
+  /sessions/{id}/move:
+    post:
+      operationId: moveSession
+      tags: [sessions]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionMove"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+
+  /sessions/{id}/pay:
+    post:
+      operationId: paySession
+      tags: [sessions]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionPayment"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+
+  # ── Reservations ──────────────────────────────────────────
+  /reservations:
+    get:
+      operationId: listReservations
+      tags: [reservations]
+      parameters:
+        - name: deviceId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: date
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Reservation"
+    post:
+      operationId: createReservation
+      tags: [reservations]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReservationInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reservation"
+
+  /reservations/{id}:
+    get:
+      operationId: getReservation
+      tags: [reservations]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reservation"
+    patch:
+      operationId: updateReservation
+      tags: [reservations]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReservationUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reservation"
+    delete:
+      operationId: deleteReservation
+      tags: [reservations]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "204":
+          description: Deleted
+
+  /reservations/{id}/start:
+    post:
+      operationId: startReservationSession
+      tags: [reservations]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "201":
+          description: Session started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+
+  # ── Products ──────────────────────────────────────────
+  /products:
+    get:
+      operationId: listProducts
+      tags: [products]
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: category
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+    post:
+      operationId: createProduct
+      tags: [products]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+
+  /products/{id}:
+    get:
+      operationId: getProduct
+      tags: [products]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+    patch:
+      operationId: updateProduct
+      tags: [products]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+    delete:
+      operationId: deleteProduct
+      tags: [products]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "204":
+          description: Deleted
+
+  # ── Customers ──────────────────────────────────────────
+  /customers:
+    get:
+      operationId: listCustomers
+      tags: [customers]
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Customer"
+    post:
+      operationId: createCustomer
+      tags: [customers]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomerInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+
+  /customers/{id}:
+    get:
+      operationId: getCustomer
+      tags: [customers]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerDetail"
+
+  # ── Stats ──────────────────────────────────────────
+  /stats/dashboard:
+    get:
+      operationId: getDashboardStats
+      tags: [stats]
+      summary: Dashboard summary stats
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /stats/devices:
+    get:
+      operationId: getDeviceStats
+      tags: [stats]
+      summary: Per-device statistics
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DeviceStat"
+
+  /stats/revenue:
+    get:
+      operationId: getRevenueStats
+      tags: [stats]
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [daily, monthly, yearly]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RevenuePoint"
+
+  # ── Settings ──────────────────────────────────────────
+  /settings:
+    get:
+      operationId: getSettings
+      tags: [settings]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settings"
+    patch:
+      operationId: updateSettings
+      tags: [settings]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SettingsUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settings"
+
+  # ── Pricing Rules ──────────────────────────────────────────
+  /pricing-rules:
+    get:
+      operationId: listPricingRules
+      tags: [pricing-rules]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PricingRule"
+    post:
+      operationId: createPricingRule
+      tags: [pricing-rules]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PricingRuleInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PricingRule"
+
+  /pricing-rules/{id}:
+    patch:
+      operationId: updatePricingRule
+      tags: [pricing-rules]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PricingRuleUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PricingRule"
+    delete:
+      operationId: deletePricingRule
+      tags: [pricing-rules]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "204":
+          description: Deleted
+
 components:
+  parameters:
+    IdParam:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    # ── Device ──
+    Device:
+      type: object
+      required: [id, name, category, hourlyPrice, additionalPlayerPrice, maxPlayers, status, sortOrder, isActive, isPaused, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        category:
+          type: string
+        hourlyPrice:
+          type: number
+        additionalPlayerPrice:
+          type: number
+        maxPlayers:
+          type: integer
+        notes:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [available, active, ending_soon, expired, reserved, paused]
+        sortOrder:
+          type: integer
+        isActive:
+          type: boolean
+        isPaused:
+          type: boolean
+        currentSessionId:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+
+    DeviceInput:
+      type: object
+      required: [name, category, hourlyPrice, additionalPlayerPrice, maxPlayers]
+      properties:
+        name:
+          type: string
+        category:
+          type: string
+        hourlyPrice:
+          type: number
+        additionalPlayerPrice:
+          type: number
+        maxPlayers:
+          type: integer
+        notes:
+          type: ["string", "null"]
+        isActive:
+          type: boolean
+
+    DeviceUpdate:
+      type: object
+      properties:
+        name:
+          type: ["string", "null"]
+        category:
+          type: ["string", "null"]
+        hourlyPrice:
+          type: ["number", "null"]
+        additionalPlayerPrice:
+          type: ["number", "null"]
+        maxPlayers:
+          type: ["integer", "null"]
+        notes:
+          type: ["string", "null"]
+        isActive:
+          type: ["boolean", "null"]
+        sortOrder:
+          type: ["integer", "null"]
+
+    DeviceReorder:
+      type: object
+      required: [order]
+      properties:
+        order:
+          type: array
+          items:
+            type: integer
+
+    # ── Session ──
+    Session:
+      type: object
+      required: [id, deviceId, sessionType, playerCount, startTime, status, totalPrice, paymentStatus, createdAt]
+      properties:
+        id:
+          type: integer
+        deviceId:
+          type: integer
+        deviceName:
+          type: ["string", "null"]
+        customerName:
+          type: ["string", "null"]
+        customerId:
+          type: ["integer", "null"]
+        sessionType:
+          type: string
+          enum: [hourly, manual, open, fixed]
+        playerCount:
+          type: integer
+        startTime:
+          type: string
+        endTime:
+          type: ["string", "null"]
+        durationMinutes:
+          type: ["integer", "null"]
+        totalPrice:
+          type: number
+        paidAmount:
+          type: number
+        paymentStatus:
+          type: string
+          enum: [unpaid, partial, paid]
+        status:
+          type: string
+          enum: [active, paused, ended, archived]
+        notes:
+          type: ["string", "null"]
+        reservationId:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+
+    SessionInput:
+      type: object
+      required: [deviceId, sessionType, playerCount, startTime]
+      properties:
+        deviceId:
+          type: integer
+        customerName:
+          type: ["string", "null"]
+        customerId:
+          type: ["integer", "null"]
+        sessionType:
+          type: string
+          enum: [hourly, manual, open, fixed]
+        playerCount:
+          type: integer
+        startTime:
+          type: string
+        endTime:
+          type: ["string", "null"]
+        durationMinutes:
+          type: ["integer", "null"]
+        totalPrice:
+          type: ["number", "null"]
+        notes:
+          type: ["string", "null"]
+        reservationId:
+          type: ["integer", "null"]
+
+    SessionUpdate:
+      type: object
+      properties:
+        customerName:
+          type: ["string", "null"]
+        playerCount:
+          type: ["integer", "null"]
+        endTime:
+          type: ["string", "null"]
+        durationMinutes:
+          type: ["integer", "null"]
+        totalPrice:
+          type: ["number", "null"]
+        notes:
+          type: ["string", "null"]
+        status:
+          type: ["string", "null"]
+
+    SessionEnd:
+      type: object
+      properties:
+        endTime:
+          type: ["string", "null"]
+
+    SessionExtend:
+      type: object
+      required: [minutes]
+      properties:
+        minutes:
+          type: integer
+
+    SessionMove:
+      type: object
+      required: [targetDeviceId]
+      properties:
+        targetDeviceId:
+          type: integer
+
+    SessionPayment:
+      type: object
+      required: [amount, paymentStatus]
+      properties:
+        amount:
+          type: number
+        paymentStatus:
+          type: string
+          enum: [unpaid, partial, paid]
+
+    # ── Reservation ──
+    Reservation:
+      type: object
+      required: [id, deviceId, startTime, playerCount, createdAt, status]
+      properties:
+        id:
+          type: integer
+        deviceId:
+          type: integer
+        deviceName:
+          type: ["string", "null"]
+        customerName:
+          type: ["string", "null"]
+        customerId:
+          type: ["integer", "null"]
+        startTime:
+          type: string
+        endTime:
+          type: ["string", "null"]
+        playerCount:
+          type: integer
+        notes:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [pending, active, cancelled, completed]
+        hasConflict:
+          type: boolean
+        createdAt:
+          type: string
+
+    ReservationInput:
+      type: object
+      required: [deviceId, startTime, playerCount]
+      properties:
+        deviceId:
+          type: integer
+        customerName:
+          type: ["string", "null"]
+        customerId:
+          type: ["integer", "null"]
+        startTime:
+          type: string
+        endTime:
+          type: ["string", "null"]
+        playerCount:
+          type: integer
+        notes:
+          type: ["string", "null"]
+
+    ReservationUpdate:
+      type: object
+      properties:
+        customerName:
+          type: ["string", "null"]
+        startTime:
+          type: ["string", "null"]
+        endTime:
+          type: ["string", "null"]
+        playerCount:
+          type: ["integer", "null"]
+        notes:
+          type: ["string", "null"]
+        status:
+          type: ["string", "null"]
+
+    # ── Product ──
+    Product:
+      type: object
+      required: [id, name, category, purchaseCost, sellingPrice, quantity, minQuantity, isActive, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        barcode:
+          type: ["string", "null"]
+        category:
+          type: string
+        purchaseCost:
+          type: number
+        sellingPrice:
+          type: number
+        quantity:
+          type: integer
+        minQuantity:
+          type: integer
+        notes:
+          type: ["string", "null"]
+        isActive:
+          type: boolean
+        isLowStock:
+          type: boolean
+        createdAt:
+          type: string
+
+    ProductInput:
+      type: object
+      required: [name, category, purchaseCost, sellingPrice, quantity, minQuantity]
+      properties:
+        name:
+          type: string
+        barcode:
+          type: ["string", "null"]
+        category:
+          type: string
+        purchaseCost:
+          type: number
+        sellingPrice:
+          type: number
+        quantity:
+          type: integer
+        minQuantity:
+          type: integer
+        notes:
+          type: ["string", "null"]
+        isActive:
+          type: boolean
+
+    ProductUpdate:
+      type: object
+      properties:
+        name:
+          type: ["string", "null"]
+        barcode:
+          type: ["string", "null"]
+        category:
+          type: ["string", "null"]
+        purchaseCost:
+          type: ["number", "null"]
+        sellingPrice:
+          type: ["number", "null"]
+        quantity:
+          type: ["integer", "null"]
+        minQuantity:
+          type: ["integer", "null"]
+        notes:
+          type: ["string", "null"]
+        isActive:
+          type: ["boolean", "null"]
+
+    # ── Customer ──
+    Customer:
+      type: object
+      required: [id, name, totalSessions, totalSpent, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        phone:
+          type: ["string", "null"]
+        totalSessions:
+          type: integer
+        totalSpent:
+          type: number
+        createdAt:
+          type: string
+
+    CustomerInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        phone:
+          type: ["string", "null"]
+
+    CustomerDetail:
+      type: object
+      required: [id, name, totalSessions, totalSpent, createdAt, recentSessions]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        phone:
+          type: ["string", "null"]
+        totalSessions:
+          type: integer
+        totalSpent:
+          type: number
+        createdAt:
+          type: string
+        recentSessions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Session"
+
+    # ── Stats ──
+    DashboardStats:
+      type: object
+      required: [dailyRevenue, monthlyRevenue, activeSessions, totalDevices, availableDevices, activeDevices, pausedDevices, todaySessions, averageSessionDuration, totalCustomers]
+      properties:
+        dailyRevenue:
+          type: number
+        monthlyRevenue:
+          type: number
+        activeSessions:
+          type: integer
+        totalDevices:
+          type: integer
+        availableDevices:
+          type: integer
+        activeDevices:
+          type: integer
+        pausedDevices:
+          type: integer
+        todaySessions:
+          type: integer
+        averageSessionDuration:
+          type: number
+        totalCustomers:
+          type: integer
+
+    DeviceStat:
+      type: object
+      required: [deviceId, deviceName, totalSessions, totalRevenue, totalHours, utilizationRate]
+      properties:
+        deviceId:
+          type: integer
+        deviceName:
+          type: string
+        totalSessions:
+          type: integer
+        totalRevenue:
+          type: number
+        totalHours:
+          type: number
+        utilizationRate:
+          type: number
+
+    RevenuePoint:
+      type: object
+      required: [label, revenue, sessions]
+      properties:
+        label:
+          type: string
+        revenue:
+          type: number
+        sessions:
+          type: integer
+
+    # ── Settings ──
+    Settings:
+      type: object
+      required: [id, currency, language, theme, notificationsEnabled, notifyAt10Min, notifyAt5Min, notifyAt1Min, enableCustomerHistory, enablePartialPayment, enableReceiptSystem, enablePasswordDelete, extensionOptions]
+      properties:
+        id:
+          type: integer
+        currency:
+          type: string
+        language:
+          type: string
+        theme:
+          type: string
+          enum: [dark, light, system]
+        notificationsEnabled:
+          type: boolean
+        notifyAt10Min:
+          type: boolean
+        notifyAt5Min:
+          type: boolean
+        notifyAt1Min:
+          type: boolean
+        enableCustomerHistory:
+          type: boolean
+        enablePartialPayment:
+          type: boolean
+        enableReceiptSystem:
+          type: boolean
+        enablePasswordDelete:
+          type: boolean
+        deletePassword:
+          type: ["string", "null"]
+        extensionOptions:
+          type: array
+          items:
+            type: integer
+        loungeName:
+          type: ["string", "null"]
+
+    SettingsUpdate:
+      type: object
+      properties:
+        currency:
+          type: ["string", "null"]
+        language:
+          type: ["string", "null"]
+        theme:
+          type: ["string", "null"]
+        notificationsEnabled:
+          type: ["boolean", "null"]
+        notifyAt10Min:
+          type: ["boolean", "null"]
+        notifyAt5Min:
+          type: ["boolean", "null"]
+        notifyAt1Min:
+          type: ["boolean", "null"]
+        enableCustomerHistory:
+          type: ["boolean", "null"]
+        enablePartialPayment:
+          type: ["boolean", "null"]
+        enableReceiptSystem:
+          type: ["boolean", "null"]
+        enablePasswordDelete:
+          type: ["boolean", "null"]
+        deletePassword:
+          type: ["string", "null"]
+        extensionOptions:
+          type: ["array", "null"]
+          items:
+            type: integer
+        loungeName:
+          type: ["string", "null"]
+
+    # ── PricingRule ──
+    PricingRule:
+      type: object
+      required: [id, name, ruleType, priceOverride, isActive, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        ruleType:
+          type: string
+          enum: [day_period, night_period, weekday, month, season, event]
+        priceOverride:
+          type: number
+        startTime:
+          type: ["string", "null"]
+        endTime:
+          type: ["string", "null"]
+        daysOfWeek:
+          type: ["array", "null"]
+          items:
+            type: integer
+        startDate:
+          type: ["string", "null"]
+        endDate:
+          type: ["string", "null"]
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+
+    PricingRuleInput:
+      type: object
+      required: [name, ruleType, priceOverride]
+      properties:
+        name:
+          type: string
+        ruleType:
+          type: string
+          enum: [day_period, night_period, weekday, month, season, event]
+        priceOverride:
+          type: number
+        startTime:
+          type: ["string", "null"]
+        endTime:
+          type: ["string", "null"]
+        daysOfWeek:
+          type: ["array", "null"]
+          items:
+            type: integer
+        startDate:
+          type: ["string", "null"]
+        endDate:
+          type: ["string", "null"]
+        isActive:
+          type: boolean
+
+    PricingRuleUpdate:
+      type: object
+      properties:
+        name:
+          type: ["string", "null"]
+        priceOverride:
+          type: ["number", "null"]
+        startTime:
+          type: ["string", "null"]
+        endTime:
+          type: ["string", "null"]
+        daysOfWeek:
+          type: ["array", "null"]
+          items:
+            type: integer
+        startDate:
+          type: ["string", "null"]
+        endDate:
+          type: ["string", "null"]
+        isActive:
+          type: ["boolean", "null"]

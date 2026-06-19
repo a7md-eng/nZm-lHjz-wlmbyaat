@@ -1,44 +1,65 @@
-# [Project name]
+# Gaming Lounge POS & Reservation System
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+نظام نقاط بيع وحجز احترافي لصالات الألعاب ومراكز الإيسبورت.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
+- `pnpm --filter @workspace/api-server run dev` — تشغيل الـ API (البورت 5000/8080)
+- `pnpm --filter @workspace/gaming-lounge run dev` — تشغيل الفرونت‌إند
+- `pnpm run typecheck` — فحص الأنواع
+- `pnpm run build` — بناء المشروع
+- `pnpm --filter @workspace/api-spec run codegen` — إعادة توليد الـ hooks من OpenAPI
+- `pnpm --filter @workspace/db run push` — دفع تغييرات الـ schema إلى قاعدة البيانات
 - Required env: `DATABASE_URL` — Postgres connection string
 
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
+- Frontend: React + Vite + Tailwind CSS + shadcn/ui
 - API: Express 5
 - DB: PostgreSQL + Drizzle ORM
 - Validation: Zod (`zod/v4`), `drizzle-zod`
 - API codegen: Orval (from OpenAPI spec)
 - Build: esbuild (CJS bundle)
+- State: TanStack React Query
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `lib/api-spec/openapi.yaml` — مصدر الحقيقة لجميع API contracts
+- `lib/db/src/schema/` — Drizzle schema (devices, sessions, reservations, products, customers, settings, pricing_rules)
+- `lib/api-client-react/src/generated/` — hooks مولّدة (لا تعدّلها يدوياً)
+- `artifacts/api-server/src/routes/` — Express routes
+- `artifacts/gaming-lounge/src/pages/` — صفحات React
+- `artifacts/gaming-lounge/src/components/` — مكونات قابلة لإعادة الاستخدام
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- OpenAPI-first: كل endpoint يُعرَّف في `openapi.yaml` أولاً، ثم codegen يولّد hooks وZod schemas
+- الـ pricing engine يحسب: `(hourlyPrice + additionalPlayerPrice × (players-1)) × durationMinutes / 60`
+- الإعدادات تُحفظ في جدول واحد (row واحد) في `settings` table
+- device status يُحسب dynamically من حالة session الحالية وليس مخزَّناً
+- الـ frontend يدعم عربي (RTL) وإنجليزي (LTR) مع حفظ التفضيل في localStorage
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- **لوحة التحكم الرئيسية**: Resource Scheduler يعرض الأجهزة كصفوف مع ألوان الحالة
+- **إدارة الجلسات**: 4 أنواع (بالساعة، وقت محدد، مفتوحة، سعر ثابت) + تمديد + تحريك + دفع
+- **الحجوزات**: حجوزات مستقبلية مع تنبيه التعارضات (برتقالي)
+- **الأجهزة**: إدارة كاملة مع إيقاف مؤقت وإعادة ترتيب
+- **المنتجات (POS)**: مخزون مع تنبيه نقص المخزون
+- **العملاء**: سجل العملاء مع التاريخ
+- **الإحصائيات**: إيرادات يومية/شهرية/سنوية وإحصائيات لكل جهاز
+- **الإعدادات**: العملة (افتراضي: ليرة سورية)، اللغة، الثيم، الإشعارات، خيارات التمديد
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- الردود تكون **بالعربية دائماً**
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- عند تغيير `openapi.yaml` يجب تشغيل `codegen` قبل أي تعديل على الفرونت‌إند
+- الـ `settings` table دائماً يحتوي على row واحد (تُنشأ تلقائياً عند أول طلب)
+- مسار الـ proxy: `/api/*` يذهب إلى `api-server`، `/` يذهب إلى `gaming-lounge`
 
 ## Pointers
 
