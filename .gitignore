@@ -41,9 +41,37 @@ testem.log
 .DS_Store
 Thumbs.db
 
-.cursor/rules/nx-rules.mdc
-.github/instructions/nx.instructions.md
-
 # Replit
 .cache/
 .local/
+.cursor/
+.github/instructions/
+
+# Environment variables & secrets
+.env
+.env.local
+.env.production
+.env.development
+*.env
+
+# Build outputs
+artifacts/*/dist/
+artifacts/gaming-lounge/dist/
+artifacts/api-server/dist/
+lib/*/dist/
+
+# Source maps
+*.map
+
+# Electron packaging outputs
+electron/dist-electron/
+electron/node_modules/
+
+# Large generated archives
+*.tar.gz
+*.zip
+*.7z
+*.exe
+*.dll
+*.pak
+*.asar
